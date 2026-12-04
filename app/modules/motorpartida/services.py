@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from fastapi import status
 
+from app.core.exceptions import PokerDomainError
 from app.modules.lobby.services import partidas
 from app.modules.motorpartida.baralho import Baralho
 from app.modules.motorpartida.distribuicao import MaoJogador, distribuir_cartas
@@ -9,11 +10,8 @@ from app.modules.motorpartida.distribuicao import MaoJogador, distribuir_cartas
 MIN_JOGADORES = 2
 
 
-class InicioPartidaError(Exception):
-    def __init__(self, mensagem: str, status_code: int):
-        super().__init__(mensagem)
-        self.mensagem = mensagem
-        self.status_code = status_code
+class InicioPartidaError(PokerDomainError):
+    pass
 
 
 @dataclass
