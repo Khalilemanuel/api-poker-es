@@ -1,14 +1,11 @@
 import pytest
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.modules.usuarios import services
 from app.modules.usuarios.schemas import Jogador
 
 
 @pytest.fixture(autouse=True)
 def reset_jogadores():
-    """Reseta a base em memória antes de cada teste."""
     services.jogadores.clear()
     services.jogadores.update(
         {
@@ -17,11 +14,6 @@ def reset_jogadores():
         }
     )
     services._proximo_id = 100
-
-
-@pytest.fixture
-def client():
-    return TestClient(app)
 
 
 def test_cadastro_jogador_com_sucesso(client):
@@ -68,7 +60,7 @@ def test_cadastro_jogador_valores_padrao(client):
 def test_cadastro_jogador_email_duplicado(client):
     payload = {
         "nome": "Outro Carlos",
-        "email": "carlos@poker.com",  # Email já existente
+        "email": "carlos@poker.com",
         "username": "outro_carlos",
         "senha": "SenhaValida!123",
     }
@@ -85,7 +77,7 @@ def test_cadastro_jogador_username_duplicado(client):
     payload = {
         "nome": "Carlos Segundo",
         "email": "carlos2@poker.com",
-        "username": "carlos_poker",  # Username já existente
+        "username": "carlos_poker",
         "senha": "SenhaValida!123",
     }
 
@@ -114,7 +106,7 @@ def test_cadastro_jogador_senha_curta(client):
         "nome": "Jogador Senha Curta",
         "email": "curta@poker.com",
         "username": "senha_curta",
-        "senha": "S@1",  # Menos de 6 caracteres
+        "senha": "S@1",
     }
 
     resposta = client.post("/poker/cadastro", json=payload)
@@ -126,7 +118,7 @@ def test_cadastro_jogador_senha_sem_maiuscula(client):
         "nome": "Jogador Sem Maiuscula",
         "email": "sem_maiuscula@poker.com",
         "username": "sem_maiuscula",
-        "senha": "senhasegura@123",  # Sem maiúscula
+        "senha": "senhasegura@123",
     }
 
     resposta = client.post("/poker/cadastro", json=payload)
@@ -138,7 +130,7 @@ def test_cadastro_jogador_senha_sem_numero(client):
         "nome": "Jogador Sem Numero",
         "email": "sem_numero@poker.com",
         "username": "sem_numero",
-        "senha": "SenhaSemNumero!",  # Sem número
+        "senha": "SenhaSemNumero!",
     }
 
     resposta = client.post("/poker/cadastro", json=payload)
@@ -150,7 +142,7 @@ def test_cadastro_jogador_senha_sem_caractere_especial(client):
         "nome": "Jogador Sem Especial",
         "email": "sem_especial@poker.com",
         "username": "sem_especial",
-        "senha": "SenhaSegura123",  # Sem caractere especial
+        "senha": "SenhaSegura123",
     }
 
     resposta = client.post("/poker/cadastro", json=payload)

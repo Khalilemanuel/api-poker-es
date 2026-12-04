@@ -1,7 +1,5 @@
 import pytest
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.modules.lobby import services
 from app.modules.lobby.schemas import Partida
 
@@ -16,11 +14,6 @@ def reset_partidas():
             3: Partida(id=3, jogadores=[20, 21], max_jogadores=6, iniciada=True, id_criador=20),
         }
     )
-
-
-@pytest.fixture
-def client():
-    return TestClient(app)
 
 
 def test_consultar_partidas_abertas_com_sucesso(client):
