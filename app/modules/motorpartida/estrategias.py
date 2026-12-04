@@ -1,14 +1,3 @@
-"""Estratégias de avaliação de mãos de Pôquer (US27, US28 e US29) — Padrão Strategy (GoF).
-
-Justificativa do Padrão Strategy:
-No Texas Hold'em existem 10 combinações distintas de jogadas (de Carta Alta até Royal Flush),
-cada uma com sua própria regra de formação e critério de desempate (kickers). O uso do padrão
-comportamental Strategy encapsula cada combinação em uma classe independente e intercambiável
-que implementa a interface comum `EstrategiaAvaliacaoMao`. Isso elimina estruturas condicionais
-extensas e acopladas, permite testar unitariamente cada possibilidade de jogo de forma isolada
-e atende ao Princípio Aberto/Fechado (OCP) e ao Princípio da Responsabilidade Única (SRP).
-"""
-
 from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import Sequence
