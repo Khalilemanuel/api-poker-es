@@ -2,8 +2,13 @@ from fastapi import APIRouter, Path, Query, status
 from fastapi.responses import JSONResponse
 
 from app.modules.motorpartida.distribuicao import CARTAS_POR_JOGADOR
-from app.modules.motorpartida.schemas import InicioPartidaResponse
-from app.modules.motorpartida.services import InicioPartidaError, iniciar_partida
+from app.modules.motorpartida.schemas import InicioPartidaResponse, VencedorPartidaResponse
+from app.modules.motorpartida.services import (
+    ApuracaoVencedorError,
+    InicioPartidaError,
+    apurar_vencedor_partida,
+    iniciar_partida,
+)
 
 router = APIRouter(tags=["Motor da Partida"])
 
@@ -61,3 +66,40 @@ def iniciar_a_partida(
         cartasPorJogador=CARTAS_POR_JOGADOR,
         suasCartas=mao.visualizar_cartas() if mao else [],
     )
+
+
+@router.post(
+    "/{idPartida}/vencedor",
+    response_model=VencedorPartidaResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Contabilização dos pontos finais e definição do vencedor da rodada (US27, US28 e US29)",
+    description=(
+        "Avalia a melhor combinação de 5 cartas de cada jogador na rodada (2 cartas da mão + "
+        "5 cartas comunitárias) utilizando o padrão **Strategy**, contabiliza os pontos finais, "
+        "compara as jogadas (incluindo critérios de desempate por *kicker* e empate exato) e "
+        "informa o(s) vencedor(es), encerrando a mão em andamento.\n\n"
+        "**Regras e Validações:**\n"
+        "- A partida deve existir (retorna 404 se inexistente).\n"
+        "- A partida deve estar em andamento com cartas distribuídas (retorna 409 caso contrário).\n"
+        "- Caso as 5 cartas comunitárias ainda não tenham sido reveladas, são completadas a partir do baralho."
+    ),
+    responses={
+        200: {"description": "Pontos contabilizados e vencedor(es) definido(s).", "model": VencedorPartidaResponse},
+        404: {"description": "Partida não encontrada.", "model": VencedorPartidaResponse},
+        409: {"description": "Conflito: partida não iniciada ou sem distribuição ativa.", "model": VencedorPartidaResponse},
+    },
+)
+def definir_vencedor_da_partida(
+    idPartida: int = Path(..., description="Identificador único da partida em andamento.", examples=[1]),
+):
+    try:
+        return apurar_vencedor_partida(id_partida=idPartida)
+    except ApuracaoVencedorError as erro:
+        return JSONResponse(
+            status_code=erro.status_code,
+            content=VencedorPartidaResponse(
+                sucesso=False,
+                mensagem=erro.mensagem,
+                idPartida=idPartida,
+            ).model_dump(),
+        )

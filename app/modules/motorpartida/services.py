@@ -1,16 +1,25 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from fastapi import status
 
+from app.core.events import EventoPartidaEncerrada, publicar_partida_encerrada
 from app.core.exceptions import PokerDomainError
 from app.modules.lobby.services import partidas
+from app.modules.motorpartida.avaliador import AvaliadorForcaMao
 from app.modules.motorpartida.baralho import Baralho
+from app.modules.motorpartida.cartas import Carta
 from app.modules.motorpartida.distribuicao import MaoJogador, distribuir_cartas
+from app.modules.motorpartida.schemas import AvaliacaoJogadorResponse, VencedorPartidaResponse
 
 MIN_JOGADORES = 2
+CARTAS_COMUNITARIAS = 5
 
 
 class InicioPartidaError(PokerDomainError):
+    pass
+
+
+class ApuracaoVencedorError(PokerDomainError):
     pass
 
 
@@ -19,6 +28,7 @@ class DistribuicaoPartida:
     numero_mao: int
     baralho: Baralho
     maos: dict[int, MaoJogador]
+    cartas_comunitarias: list[Carta] = field(default_factory=list)
 
 
 distribuicoes: dict[int, DistribuicaoPartida] = {}
@@ -60,3 +70,85 @@ def iniciar_partida(id_partida: int, id_jogador: int) -> DistribuicaoPartida:
     distribuicao = nova_mao(id_partida, list(partida.jogadores))
     partida.iniciada = True
     return distribuicao
+
+
+def apurar_vencedor_partida(
+    id_partida: int,
+    avaliador: AvaliadorForcaMao | None = None,
+) -> VencedorPartidaResponse:
+    partida = partidas.get(id_partida)
+
+    if partida is None:
+        raise ApuracaoVencedorError("Partida não encontrada.", status.HTTP_404_NOT_FOUND)
+
+    if not partida.iniciada:
+        raise ApuracaoVencedorError("A partida não está em andamento.", status.HTTP_409_CONFLICT)
+
+    distribuicao = distribuicoes.get(id_partida)
+    if distribuicao is None or len(distribuicao.maos) < MIN_JOGADORES:
+        raise ApuracaoVencedorError(
+            "As cartas desta partida ainda não foram distribuídas.",
+            status.HTTP_409_CONFLICT,
+        )
+
+    while len(distribuicao.cartas_comunitarias) < CARTAS_COMUNITARIAS:
+        distribuicao.cartas_comunitarias.append(distribuicao.baralho.comprar())
+
+    avaliador_mao = avaliador or AvaliadorForcaMao()
+    maos_jogadores = {
+        id_jogador: mao.visualizar_cartas() for id_jogador, mao in distribuicao.maos.items()
+    }
+    resultado = avaliador_mao.determinar_vencedores(
+        maos_jogadores=maos_jogadores,
+        cartas_comunitarias=distribuicao.cartas_comunitarias,
+    )
+
+    partida.iniciada = False
+
+    publicar_partida_encerrada(
+        EventoPartidaEncerrada(
+            id_partida=id_partida,
+            numero_mao=distribuicao.numero_mao,
+            vencedores=list(resultado.vencedores),
+            jogadores=list(maos_jogadores.keys()),
+            jogada_vencedora=resultado.jogada_vencedora,
+            pontos_vencedor=resultado.pontos_vencedor,
+        )
+    )
+
+    avaliacoes_response = [
+        AvaliacaoJogadorResponse(
+            idJogador=item.id_jogador,
+            cartasJogador=list(item.cartas_jogador),
+            melhorMao=list(item.resultado.melhores_cartas),
+            jogada=item.resultado.nome_jogada,
+            categoria=int(item.resultado.categoria),
+            pontos=item.resultado.pontos,
+        )
+        for item in resultado.avaliacoes
+    ]
+
+    if resultado.empate:
+        ids_formatados = ", ".join(str(v) for v in resultado.vencedores)
+        mensagem = (
+            f"Empate na partida {id_partida} entre os jogadores {ids_formatados} "
+            f"com {resultado.jogada_vencedora} ({resultado.pontos_vencedor} pontos)."
+        )
+    else:
+        mensagem = (
+            f"Jogador {resultado.vencedores[0]} venceu a partida {id_partida} "
+            f"com {resultado.jogada_vencedora} ({resultado.pontos_vencedor} pontos)."
+        )
+
+    return VencedorPartidaResponse(
+        sucesso=True,
+        mensagem=mensagem,
+        idPartida=id_partida,
+        numeroMao=distribuicao.numero_mao,
+        empate=resultado.empate,
+        vencedores=list(resultado.vencedores),
+        jogadaVencedora=resultado.jogada_vencedora,
+        pontosVencedor=resultado.pontos_vencedor,
+        cartasComunitarias=list(distribuicao.cartas_comunitarias),
+        avaliacoes=avaliacoes_response,
+    )
