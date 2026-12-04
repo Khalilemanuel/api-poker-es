@@ -1,7 +1,5 @@
 import pytest
-from fastapi.testclient import TestClient
 
-from app.main import app
 from app.modules.lobby import services as lobby_services
 from app.modules.lobby.schemas import Partida
 from app.modules.motorpartida import services as motor_services
@@ -19,11 +17,6 @@ def reset_partidas():
         }
     )
     motor_services.distribuicoes.clear()
-
-
-@pytest.fixture
-def client():
-    return TestClient(app)
 
 
 def test_iniciar_partida_com_sucesso(client):
