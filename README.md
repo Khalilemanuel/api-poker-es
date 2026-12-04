@@ -2,43 +2,58 @@
 
 Este repositório contém a implementação de uma API RESTful para um sistema de gestão de partidas de Pôquer, desenvolvida como requisito para a disciplina de Engenharia de Software.
 
-## 👥 Equipa
+## Equipe
 - Emanuel Khalil Fernandes Novaes Angelim
 - Luiz Henrique Padilha Cavalcante
 - Vitor Leite Medrado Cavalcante
 - Jair Ribeiro da Silva Junior
 
-## 🚀 Tecnologias Utilizadas
+## Tecnologias Utilizadas
 - **Linguagem:** Python 3
 - **Framework:** FastAPI
 - **Servidor ASGI:** Uvicorn
+- **Testes:** Pytest + HTTPX
 
-## ⚙️ Como executar o projeto localmente
+## Como executar o projeto localmente
 
 1. **Clonar o repositório:**
    ```bash
-   git clone [https://github.com/Khalilemanuel/api-poker-es.git](https://github.com/Khalilemanuel/api-poker-es.git)
+   git clone https://github.com/Khalilemanuel/api-poker-es.git
    cd api-poker-es
+   ```
 
-   python -m venv venv
+2. **Criar e ativar o ambiente virtual:**
+   ```bash
+   python -m venv .venv
+   ```
 
-# Criar e ativar um ambiente virtual (recomendado):
+   No Windows (PowerShell):
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
 
-No Windows:
-venv\Scripts\activate
+   No Linux/Mac:
+   ```bash
+   source .venv/bin/activate
+   ```
 
-No Linux/Mac:
-source venv/bin/activate
+3. **Instalar as dependências:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-# Instalar as dependências:
-pip install -r requirements.txt
+4. **Executar a API:**
+   ```bash
+   uvicorn main:app --reload
+   ```
 
-# Executar a API:
-uvicorn main:app --reload
+5. **Executar os testes unitários:**
+   ```bash
+   pytest
+   ```
 
-# 📚 Documentação da API (Swagger)
-O FastAPI gera a documentação interativa da API de forma automática. Com o servidor a correr localmente, aceda no seu navegador a:
+## Documentação da API (Swagger)
 
-Interface Swagger UI: http://127.0.0.1:8000/docs
-
-Interface ReDoc: http://127.0.0.1:8000/redoc
+Com o servidor rodando localmente, acesse no navegador:
+- **Swagger UI:** http://127.0.0.1:8000/docs
+- **ReDoc:** http://127.0.0.1:8000/redoc
