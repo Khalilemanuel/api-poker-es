@@ -1,3 +1,5 @@
+import hashlib
+
 from fastapi import status
 
 from app.core.exceptions import PokerDomainError
@@ -14,6 +16,10 @@ jogadores: dict[int, Jogador] = {
 }
 
 _proximo_id: int = 100
+
+
+def gerar_hash_senha(senha: str) -> str:
+    return hashlib.sha256(senha.encode("utf-8")).hexdigest()
 
 
 def cadastrar_jogador(dados: CadastroJogadorRequest) -> CadastroJogadorResponse:
@@ -44,6 +50,7 @@ def cadastrar_jogador(dados: CadastroJogadorRequest) -> CadastroJogadorResponse:
         avatar=dados.avatar or "avatar_padrao.png",
         saldo=dados.saldo_inicial,
         ativo=True,
+        senha_hash=gerar_hash_senha(dados.senha),
     )
 
     jogadores[novo_id] = novo_jogador
