@@ -1,8 +1,3 @@
-"""Ponto de entrada da aplicação.
-
-Importa a instância 'app' configurada em app.main.
-Permite executar via `uvicorn main:app --reload` ou `uvicorn app.main:app --reload`.
-"""
 from app.main import app
 
 if __name__ == "__main__":

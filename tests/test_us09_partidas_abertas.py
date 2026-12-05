@@ -17,7 +17,6 @@ def reset_partidas():
 
 
 def test_consultar_partidas_abertas_com_sucesso(client):
-    """Testa se o endpoint retorna 200 e a lista de partidas abertas com os campos esperados."""
     resposta = client.get("/poker/partidasAbertas")
     dados = resposta.json()
 
@@ -39,7 +38,6 @@ def test_consultar_partidas_abertas_com_sucesso(client):
 
 
 def test_partidas_iniciadas_nao_sao_listadas(client):
-    """Garante que partidas já iniciadas (iniciada=True) não constam nas partidas abertas."""
     resposta = client.get("/poker/partidasAbertas")
     dados = resposta.json()
 
@@ -48,7 +46,6 @@ def test_partidas_iniciadas_nao_sao_listadas(client):
 
 
 def test_consultar_partidas_abertas_lista_vazia(client):
-    """Testa o retorno de lista vazia quando todas as partidas estão iniciadas."""
     services.partidas[1].iniciada = True
     services.partidas[2].iniciada = True
 
@@ -60,7 +57,6 @@ def test_consultar_partidas_abertas_lista_vazia(client):
 
 
 def test_consultar_partidas_abertas_sem_partidas_cadastradas(client):
-    """Testa quando não há nenhuma partida no sistema."""
     services.partidas.clear()
 
     resposta = client.get("/poker/partidasAbertas")
@@ -71,7 +67,6 @@ def test_consultar_partidas_abertas_sem_partidas_cadastradas(client):
 
 
 def test_filtro_apenas_com_vagas(client):
-    """Testa o parâmetro opcional apenasComVagas=True para excluir mesas cheias."""
     resposta = client.get("/poker/partidasAbertas?apenasComVagas=true")
     dados = resposta.json()
 
@@ -83,7 +78,6 @@ def test_filtro_apenas_com_vagas(client):
 
 
 def test_participantes_atualizados_apos_entrada(client):
-    """Verifica se a contagem de participantes reflete a entrada de um novo jogador."""
     client.post("/poker/1/entrar?idJogador=10")
 
     resposta = client.get("/poker/partidasAbertas")
@@ -95,7 +89,6 @@ def test_participantes_atualizados_apos_entrada(client):
 
 
 def test_partida_deixa_de_ser_aberta_ao_ser_iniciada(client):
-    """Verifica que quando uma partida é iniciada, ela é removida da listagem de abertas."""
     services.partidas[1].jogadores = [10, 11]
     services.partidas[1].id_criador = 10
 
@@ -109,7 +102,6 @@ def test_partida_deixa_de_ser_aberta_ao_ser_iniciada(client):
 
 
 def test_compatibilidade_aliases_de_campos(client):
-    """Garante que aliases para convenções snake_case e idPartida estão presentes."""
     resposta = client.get("/poker/partidasAbertas")
     dados = resposta.json()
     p = dados[0]
