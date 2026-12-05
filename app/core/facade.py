@@ -1,8 +1,12 @@
 from app.modules.autenticacao.services import fazer_login, fazer_logout
 from app.modules.estatisticas.schemas import ItemRankingResponse
 from app.modules.estatisticas.services import listar_ranking
-from app.modules.lobby.schemas import EntradaPartidaResponse, PartidaAbertaResponse
-from app.modules.lobby.services import entrar_partida, listar_partidas_abertas
+from app.modules.lobby.schemas import (
+    EntradaPartidaResponse,
+    PartidaAbertaResponse,
+    SaidaPartidaResponse,
+)
+from app.modules.lobby.services import entrar_partida, listar_partidas_abertas, sair_partida
 from app.modules.motorpartida.schemas import VencedorPartidaResponse
 from app.modules.motorpartida.services import (
     DistribuicaoPartida,
@@ -32,6 +36,9 @@ class PokerFacade:
 
     def entrar_partida(self, id_partida: int, id_jogador: int) -> EntradaPartidaResponse:
         return entrar_partida(id_partida=id_partida, id_jogador=id_jogador)
+
+    def sair_partida(self, id_partida: int, id_jogador: int) -> SaidaPartidaResponse:
+        return sair_partida(id_partida=id_partida, id_jogador=id_jogador)
 
     def iniciar_partida(self, id_partida: int, id_jogador: int) -> DistribuicaoPartida:
         return iniciar_partida(id_partida=id_partida, id_jogador=id_jogador)
