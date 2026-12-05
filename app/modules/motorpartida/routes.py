@@ -3,7 +3,6 @@ from fastapi.responses import JSONResponse
 
 from app.core.exceptions import PokerDomainError
 from app.core.facade import facade
-from app.modules.motorpartida.distribuicao import CARTAS_POR_JOGADOR
 from app.modules.motorpartida.schemas import InicioPartidaResponse, VencedorPartidaResponse
 
 router = APIRouter(tags=["Motor da Partida"])
@@ -39,7 +38,7 @@ def iniciar_a_partida(
     idJogador: int = Query(..., description="Identificador do jogador que criou a mesa.", examples=[10]),
 ):
     try:
-        distribuicao = facade.iniciar_partida(id_partida=idPartida, id_jogador=idJogador)
+        return facade.iniciar_partida(id_partida=idPartida, id_jogador=idJogador)
     except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
@@ -50,18 +49,6 @@ def iniciar_a_partida(
                 idJogador=idJogador,
             ).model_dump(),
         )
-
-    mao = distribuicao.maos.get(idJogador)
-    return InicioPartidaResponse(
-        sucesso=True,
-        mensagem=f"Partida {idPartida} iniciada. As cartas foram distribuídas.",
-        idPartida=idPartida,
-        idJogador=idJogador,
-        numeroMao=distribuicao.numero_mao,
-        jogadores=list(distribuicao.maos),
-        cartasPorJogador=CARTAS_POR_JOGADOR,
-        suasCartas=mao.visualizar_cartas() if mao else [],
-    )
 
 
 @router.post(

@@ -8,8 +8,12 @@ from app.modules.lobby.services import partidas
 from app.modules.motorpartida.avaliador import AvaliadorForcaMao
 from app.modules.motorpartida.baralho import Baralho
 from app.modules.motorpartida.cartas import Carta
-from app.modules.motorpartida.distribuicao import MaoJogador, distribuir_cartas
-from app.modules.motorpartida.schemas import AvaliacaoJogadorResponse, VencedorPartidaResponse
+from app.modules.motorpartida.distribuicao import CARTAS_POR_JOGADOR, MaoJogador, distribuir_cartas
+from app.modules.motorpartida.schemas import (
+    AvaliacaoJogadorResponse,
+    InicioPartidaResponse,
+    VencedorPartidaResponse,
+)
 
 MIN_JOGADORES = 2
 CARTAS_COMUNITARIAS = 5
@@ -47,7 +51,7 @@ def nova_mao(id_partida: int, jogadores: list[int], baralho: Baralho | None = No
     return distribuicao
 
 
-def iniciar_partida(id_partida: int, id_jogador: int) -> DistribuicaoPartida:
+def iniciar_partida(id_partida: int, id_jogador: int) -> InicioPartidaResponse:
     partida = partidas.get(id_partida)
 
     if partida is None:
@@ -69,7 +73,18 @@ def iniciar_partida(id_partida: int, id_jogador: int) -> DistribuicaoPartida:
 
     distribuicao = nova_mao(id_partida, list(partida.jogadores))
     partida.iniciada = True
-    return distribuicao
+
+    mao = distribuicao.maos.get(id_jogador)
+    return InicioPartidaResponse(
+        sucesso=True,
+        mensagem=f"Partida {id_partida} iniciada. As cartas foram distribuídas.",
+        idPartida=id_partida,
+        idJogador=id_jogador,
+        numeroMao=distribuicao.numero_mao,
+        jogadores=list(distribuicao.maos),
+        cartasPorJogador=CARTAS_POR_JOGADOR,
+        suasCartas=mao.visualizar_cartas() if mao else [],
+    )
 
 
 def apurar_vencedor_partida(

@@ -30,19 +30,12 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 )
 def login(dados: Credenciais):
     try:
-        jogador, token = facade.fazer_login(dados.email, dados.senha)
+        return facade.fazer_login(dados.email, dados.senha)
     except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=LoginResponse(sucesso=False, mensagem=erro.mensagem).model_dump(),
         )
-
-    return LoginResponse(
-        sucesso=True,
-        mensagem=f"Bem-vindo, {jogador.nome}.",
-        idJogador=jogador.id,
-        token=token,
-    )
 
 
 @router.post(
@@ -63,11 +56,9 @@ def login(dados: Credenciais):
 )
 def logout(dados: LogoutRequest):
     try:
-        id_jogador = facade.fazer_logout(dados.token)
+        return facade.fazer_logout(dados.token)
     except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=LogoutResponse(sucesso=False, mensagem=erro.mensagem).model_dump(),
         )
-
-    return LogoutResponse(sucesso=True, mensagem=f"Sessão do jogador {id_jogador} encerrada.")

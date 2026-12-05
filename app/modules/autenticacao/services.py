@@ -1,6 +1,7 @@
 from fastapi import status
 
 from app.core.exceptions import PokerDomainError
+from app.modules.autenticacao.schemas import LoginResponse, LogoutResponse
 from app.modules.autenticacao.sessao import GerenciadorSessao
 from app.modules.usuarios.schemas import Jogador
 from app.modules.usuarios.services import gerar_hash_senha, jogadores
@@ -18,7 +19,7 @@ def buscar_por_email(email: str) -> Jogador | None:
     return None
 
 
-def fazer_login(email: str, senha: str) -> tuple[Jogador, str]:
+def fazer_login(email: str, senha: str) -> LoginResponse:
     jogador = buscar_por_email(email)
 
     if jogador is None or jogador.senha_hash is None or jogador.senha_hash != gerar_hash_senha(senha):
@@ -28,10 +29,15 @@ def fazer_login(email: str, senha: str) -> tuple[Jogador, str]:
         raise AutenticacaoError("Esta conta está desativada.", status.HTTP_403_FORBIDDEN)
 
     token = GerenciadorSessao.obter_instancia().abrir_sessao(jogador.id)
-    return jogador, token
+    return LoginResponse(
+        sucesso=True,
+        mensagem=f"Bem-vindo, {jogador.nome}.",
+        idJogador=jogador.id,
+        token=token,
+    )
 
 
-def fazer_logout(token: str) -> int:
+def fazer_logout(token: str) -> LogoutResponse:
     gerenciador = GerenciadorSessao.obter_instancia()
     id_jogador = gerenciador.jogador_da_sessao(token)
 
@@ -39,4 +45,4 @@ def fazer_logout(token: str) -> int:
         raise AutenticacaoError("Sessão não encontrada ou já encerrada.", status.HTTP_401_UNAUTHORIZED)
 
     gerenciador.encerrar_sessao(token)
-    return id_jogador
+    return LogoutResponse(sucesso=True, mensagem=f"Sessão do jogador {id_jogador} encerrada.")
