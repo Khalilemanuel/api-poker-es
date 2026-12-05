@@ -73,7 +73,7 @@ def iniciar_a_partida(
     },
 )
 def definir_vencedor_da_partida(
-    idPartida: int = Path(..., description="Identificador único da partida em andamento.", examples=[1]),
+    idPartida: int = Path(..., description="Identificador único da partida em andamento.", examples=[2]),
 ):
     try:
         return facade.apurar_vencedor_partida(id_partida=idPartida)

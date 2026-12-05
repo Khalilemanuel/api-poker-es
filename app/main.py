@@ -24,8 +24,8 @@ def health_check():
     }
 
 
-app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(usuarios_router, prefix=API_PREFIX)
+app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(lobby_router, prefix=API_PREFIX)
 app.include_router(motor_router, prefix=API_PREFIX)
 app.include_router(estatisticas_router, prefix=API_PREFIX)

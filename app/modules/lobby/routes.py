@@ -123,8 +123,8 @@ def entrar_na_partida(
     },
 )
 def sair_da_partida(
-    idPartida: int = Path(..., description="Identificador único da partida.", examples=[2]),
-    idJogador: int = Query(..., description="Identificador único do jogador que deseja sair.", examples=[10]),
+    idPartida: int = Path(..., description="Identificador único da partida.", examples=[1]),
+    idJogador: int = Query(..., description="Identificador único do jogador que deseja sair.", examples=[20]),
 ):
     try:
         return facade.sair_partida(id_partida=idPartida, id_jogador=idJogador)
