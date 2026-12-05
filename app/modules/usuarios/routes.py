@@ -28,10 +28,6 @@ router = APIRouter(tags=["Usuários"])
             "description": "Jogador cadastrado com sucesso.",
             "model": CadastroJogadorResponse,
         },
-        400: {
-            "description": "Dados de requisição inválidos.",
-            "model": CadastroJogadorResponse,
-        },
         409: {
             "description": "Conflito: e-mail ou username já cadastrado.",
             "model": CadastroJogadorResponse,
