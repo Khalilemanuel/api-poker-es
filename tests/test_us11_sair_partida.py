@@ -60,11 +60,11 @@ def test_sair_partida_com_sucesso(client):
 
 def test_sair_partida_libera_vaga_na_mesa(client):
     saida = client.post("/poker/2/sair?idJogador=11")
-    entrada = client.post("/poker/2/entrar?idJogador=99")
+    entrada = client.post("/poker/2/entrar?idJogador=20")
 
     assert saida.status_code == 200
     assert entrada.status_code == 200
-    assert lobby_services.partidas[2].jogadores == [10, 99]
+    assert lobby_services.partidas[2].jogadores == [10, 20]
 
 
 def test_sair_partida_inexistente(client):
@@ -97,6 +97,38 @@ def test_sair_partida_ja_iniciada(client):
 def test_sair_partida_sem_id_jogador(client):
     resposta = client.post("/poker/2/sair")
     assert resposta.status_code == 422
+
+
+def test_criador_saindo_transfere_lideranca_para_proximo_da_fila(client):
+    saida = client.post("/poker/2/sair?idJogador=10")
+    assert saida.status_code == 200
+    assert lobby_services.partidas[2].id_criador == 11
+
+    client.post("/poker/2/entrar?idJogador=20")
+    inicio = client.post("/poker/2/iniciar?idJogador=11")
+    assert inicio.status_code == 200
+
+
+def test_mesa_esvaziada_define_novo_criador_ao_entrar_primeiro_jogador(client):
+    client.post("/poker/2/sair?idJogador=10")
+    client.post("/poker/2/sair?idJogador=11")
+    assert lobby_services.partidas[2].id_criador is None
+
+    client.post("/poker/2/entrar?idJogador=20")
+    client.post("/poker/2/entrar?idJogador=10")
+    assert lobby_services.partidas[2].id_criador == 20
+
+    inicio = client.post("/poker/2/iniciar?idJogador=20")
+    assert inicio.status_code == 200
+
+
+def test_partida_1_sem_criador_inicial_pode_ser_iniciada_pelo_primeiro_que_entrar(client):
+    client.post("/poker/1/entrar?idJogador=10")
+    client.post("/poker/1/entrar?idJogador=20")
+    assert lobby_services.partidas[1].id_criador == 10
+
+    inicio = client.post("/poker/1/iniciar?idJogador=10")
+    assert inicio.status_code == 200
 
 
 def test_fachada_listar_partidas_abertas_equivale_ao_servico():

@@ -106,7 +106,7 @@ def test_iniciar_partida_com_jogadores_insuficientes(client):
 
 def test_jogador_nao_entra_depois_que_a_partida_foi_iniciada(client):
     client.post("/poker/1/iniciar?idJogador=10")
-    resposta = client.post("/poker/1/entrar?idJogador=99")
+    resposta = client.post("/poker/1/entrar?idJogador=20")
 
     assert resposta.status_code == 409
     assert resposta.json()["mensagem"] == "A partida já foi iniciada."

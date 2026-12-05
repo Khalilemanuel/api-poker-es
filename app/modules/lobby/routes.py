@@ -52,7 +52,8 @@ def consultar_partidas_abertas(
     description=(
         "Permite que um jogador entre em uma mesa de pôquer disponível.\n\n"
         "**Regras e Validações:**\n"
-        "- A partida deve existir (retorna 404 se inexistente).\n"
+        "- A partida e o jogador devem existir (retorna 404 se inexistentes).\n"
+        "- A conta do jogador deve estar ativa (retorna 403 se desativada).\n"
         "- A partida não pode ter sido iniciada (retorna 409 se em andamento).\n"
         "- A mesa não pode estar cheia (retorna 409 se lotação atingida).\n"
         "- O jogador não pode já estar presente na mesa (retorna 409 se duplicado)."
@@ -62,8 +63,12 @@ def consultar_partidas_abertas(
             "description": "Jogador entrou na partida com sucesso.",
             "model": EntradaPartidaResponse,
         },
+        403: {
+            "description": "Conta do jogador está desativada.",
+            "model": EntradaPartidaResponse,
+        },
         404: {
-            "description": "Partida não encontrada.",
+            "description": "Partida ou jogador não encontrado.",
             "model": EntradaPartidaResponse,
         },
         409: {
