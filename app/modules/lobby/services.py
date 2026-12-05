@@ -21,8 +21,8 @@ class SaidaPartidaError(PokerDomainError):
 def criar_partidas_exemplo() -> dict[int, Partida]:
     return {
         1: Partida(id=1),
-        2: Partida(id=2, jogadores=[10, 11], max_jogadores=2, id_criador=10),
-        3: Partida(id=3, jogadores=[20, 21], id_criador=20),
+        2: Partida(id=2, jogadores=[10, 20], max_jogadores=2, id_criador=10),
+        3: Partida(id=3, jogadores=[20], id_criador=20),
     }
 
 
