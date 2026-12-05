@@ -180,3 +180,9 @@ def test_cadastro_ignora_saldo_escolhido_pelo_visitante(client):
     assert resposta.status_code == 201
     assert resposta.json()["saldo"] == 1000.0
     assert services.jogadores[resposta.json()["idJogador"]].saldo == 1000.0
+
+
+def test_swagger_do_cadastro_anuncia_os_codigos_que_a_rota_devolve(client):
+    respostas = client.get("/openapi.json").json()["paths"]["/poker/cadastro"]["post"]["responses"]
+
+    assert set(respostas) == {"201", "409", "422"}

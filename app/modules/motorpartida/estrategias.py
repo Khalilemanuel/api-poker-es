@@ -160,7 +160,7 @@ class EstrategiaAvaliacaoMao(ABC):
 
     @abstractmethod
     def _avaliar_cinco_cartas(self, analise: AnaliseCincoCartas) -> tuple[int, ...] | None:
-        """Retorna a tupla de pesos de desempate caso as 5 cartas formem a combinação, ou None."""
+        raise NotImplementedError
 
 
 class RoyalFlushStrategy(EstrategiaAvaliacaoMao):

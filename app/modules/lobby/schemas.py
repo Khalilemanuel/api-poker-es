@@ -24,7 +24,6 @@ class SaidaPartidaResponse(BaseModel):
 
 
 class PartidaAbertaResponse(BaseModel):
-    """Schema de resposta para a consulta de partidas abertas/disponíveis (US09)."""
     id: int = Field(..., description="Identificador único da partida.", examples=[1])
     idPartida: int | None = Field(default=None, description="Identificador único da partida (alias de compatibilidade).", examples=[1])
     participantesAtuais: int = Field(..., description="Quantidade de participantes atualmente na mesa.", examples=[2])
