@@ -1,10 +1,19 @@
 from fastapi import status
 
 from app.core.exceptions import PokerDomainError
-from app.modules.lobby.schemas import EntradaPartidaResponse, Partida, PartidaAbertaResponse
+from app.modules.lobby.schemas import (
+    EntradaPartidaResponse,
+    Partida,
+    PartidaAbertaResponse,
+    SaidaPartidaResponse,
+)
 
 
 class EntradaPartidaError(PokerDomainError):
+    pass
+
+
+class SaidaPartidaError(PokerDomainError):
     pass
 
 
@@ -35,6 +44,28 @@ def entrar_partida(id_partida: int, id_jogador: int) -> EntradaPartidaResponse:
     return EntradaPartidaResponse(
         sucesso=True,
         mensagem=f"Jogador {id_jogador} entrou na partida {id_partida}.",
+        idPartida=id_partida,
+        idJogador=id_jogador,
+    )
+
+
+def sair_partida(id_partida: int, id_jogador: int) -> SaidaPartidaResponse:
+    partida = partidas.get(id_partida)
+
+    if partida is None:
+        raise SaidaPartidaError("Partida não encontrada.", status.HTTP_404_NOT_FOUND)
+
+    if id_jogador not in partida.jogadores:
+        raise SaidaPartidaError("O jogador não está nesta partida.", status.HTTP_409_CONFLICT)
+
+    if partida.iniciada:
+        raise SaidaPartidaError("A partida já foi iniciada.", status.HTTP_409_CONFLICT)
+
+    partida.jogadores.remove(id_jogador)
+
+    return SaidaPartidaResponse(
+        sucesso=True,
+        mensagem=f"Jogador {id_jogador} saiu da partida {id_partida}.",
         idPartida=id_partida,
         idJogador=id_jogador,
     )

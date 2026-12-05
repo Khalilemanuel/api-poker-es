@@ -1,8 +1,9 @@
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
+from app.core.exceptions import PokerDomainError
+from app.core.facade import facade
 from app.modules.usuarios.schemas import CadastroJogadorRequest, CadastroJogadorResponse
-from app.modules.usuarios.services import CadastroJogadorError, cadastrar_jogador
 
 router = APIRouter(tags=["Usuários"])
 
@@ -39,8 +40,8 @@ router = APIRouter(tags=["Usuários"])
 )
 def cadastrar_novo_jogador(dados: CadastroJogadorRequest):
     try:
-        return cadastrar_jogador(dados)
-    except CadastroJogadorError as erro:
+        return facade.cadastrar_jogador(dados)
+    except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=CadastroJogadorResponse(

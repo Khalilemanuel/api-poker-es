@@ -1,14 +1,10 @@
 from fastapi import APIRouter, Path, Query, status
 from fastapi.responses import JSONResponse
 
+from app.core.exceptions import PokerDomainError
+from app.core.facade import facade
 from app.modules.motorpartida.distribuicao import CARTAS_POR_JOGADOR
 from app.modules.motorpartida.schemas import InicioPartidaResponse, VencedorPartidaResponse
-from app.modules.motorpartida.services import (
-    ApuracaoVencedorError,
-    InicioPartidaError,
-    apurar_vencedor_partida,
-    iniciar_partida,
-)
 
 router = APIRouter(tags=["Motor da Partida"])
 
@@ -43,8 +39,8 @@ def iniciar_a_partida(
     idJogador: int = Query(..., description="Identificador do jogador que criou a mesa.", examples=[10]),
 ):
     try:
-        distribuicao = iniciar_partida(id_partida=idPartida, id_jogador=idJogador)
-    except InicioPartidaError as erro:
+        distribuicao = facade.iniciar_partida(id_partida=idPartida, id_jogador=idJogador)
+    except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=InicioPartidaResponse(
@@ -93,8 +89,8 @@ def definir_vencedor_da_partida(
     idPartida: int = Path(..., description="Identificador único da partida em andamento.", examples=[1]),
 ):
     try:
-        return apurar_vencedor_partida(id_partida=idPartida)
-    except ApuracaoVencedorError as erro:
+        return facade.apurar_vencedor_partida(id_partida=idPartida)
+    except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=VencedorPartidaResponse(

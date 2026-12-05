@@ -1,8 +1,9 @@
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
+from app.core.exceptions import PokerDomainError
+from app.core.facade import facade
 from app.modules.autenticacao.schemas import Credenciais, LoginResponse, LogoutRequest, LogoutResponse
-from app.modules.autenticacao.services import AutenticacaoError, fazer_login, fazer_logout
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -29,8 +30,8 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 )
 def login(dados: Credenciais):
     try:
-        jogador, token = fazer_login(dados.email, dados.senha)
-    except AutenticacaoError as erro:
+        jogador, token = facade.fazer_login(dados.email, dados.senha)
+    except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=LoginResponse(sucesso=False, mensagem=erro.mensagem).model_dump(),
@@ -62,8 +63,8 @@ def login(dados: Credenciais):
 )
 def logout(dados: LogoutRequest):
     try:
-        id_jogador = fazer_logout(dados.token)
-    except AutenticacaoError as erro:
+        id_jogador = facade.fazer_logout(dados.token)
+    except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=LogoutResponse(sucesso=False, mensagem=erro.mensagem).model_dump(),

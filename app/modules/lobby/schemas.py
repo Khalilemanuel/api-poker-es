@@ -16,6 +16,13 @@ class EntradaPartidaResponse(BaseModel):
     idJogador: int
 
 
+class SaidaPartidaResponse(BaseModel):
+    sucesso: bool
+    mensagem: str
+    idPartida: int
+    idJogador: int
+
+
 class PartidaAbertaResponse(BaseModel):
     """Schema de resposta para a consulta de partidas abertas/disponíveis (US09)."""
     id: int = Field(..., description="Identificador único da partida.", examples=[1])
