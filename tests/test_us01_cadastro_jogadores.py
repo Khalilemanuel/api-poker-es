@@ -23,7 +23,6 @@ def test_cadastro_jogador_com_sucesso(client):
         "username": "khalil_pro",
         "senha": "SenhaSegura@123",
         "avatar": "avatar_khalil.png",
-        "saldo_inicial": 1000.0,
     }
 
     resposta = client.post("/poker/cadastro", json=payload)
@@ -152,3 +151,32 @@ def test_cadastro_jogador_senha_sem_caractere_especial(client):
 def test_cadastro_jogador_campos_faltando(client):
     resposta = client.post("/poker/cadastro", json={})
     assert resposta.status_code == 422
+
+
+@pytest.mark.parametrize("nome", ["   ", " a "])
+def test_cadastro_recusa_nome_vazio_ou_curto_depois_de_tirar_os_espacos(client, nome):
+    payload = {"nome": nome, "email": "vazio@poker.com", "username": "nome_vazio", "senha": "SenhaSegura@123"}
+
+    resposta = client.post("/poker/cadastro", json=payload)
+
+    assert resposta.status_code == 422
+    assert all(j.email != "vazio@poker.com" for j in services.jogadores.values())
+
+
+def test_cadastro_tira_os_espacos_do_nome(client):
+    payload = {"nome": "  Khalil Angelim  ", "email": "khalil@poker.com", "username": "khalil_pro", "senha": "SenhaSegura@123"}
+
+    resposta = client.post("/poker/cadastro", json=payload)
+
+    assert resposta.status_code == 201
+    assert resposta.json()["nome"] == "Khalil Angelim"
+
+
+def test_cadastro_ignora_saldo_escolhido_pelo_visitante(client):
+    payload = {"nome": "Espertinho", "email": "esperto@poker.com", "username": "espertinho", "senha": "SenhaSegura@123", "saldo_inicial": 99999999}
+
+    resposta = client.post("/poker/cadastro", json=payload)
+
+    assert resposta.status_code == 201
+    assert resposta.json()["saldo"] == 1000.0
+    assert services.jogadores[resposta.json()["idJogador"]].saldo == 1000.0

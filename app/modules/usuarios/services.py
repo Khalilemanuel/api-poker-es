@@ -16,6 +16,7 @@ jogadores: dict[int, Jogador] = {
 }
 
 _proximo_id: int = 100
+SALDO_INICIAL = 1000.0
 
 
 def gerar_hash_senha(senha: str) -> str:
@@ -48,7 +49,7 @@ def cadastrar_jogador(dados: CadastroJogadorRequest) -> CadastroJogadorResponse:
         email=email_normalizado,
         username=dados.username.strip(),
         avatar=dados.avatar or "avatar_padrao.png",
-        saldo=dados.saldo_inicial,
+        saldo=SALDO_INICIAL,
         ativo=True,
         senha_hash=gerar_hash_senha(dados.senha),
     )

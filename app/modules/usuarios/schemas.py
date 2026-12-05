@@ -40,7 +40,14 @@ class CadastroJogadorRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=30, examples=["khalil_pro"], description="Username único para exibição nas partidas.")
     senha: str = Field(..., min_length=6, examples=["SenhaSegura@123"], description="Senha de acesso (mínimo 6 caracteres, 1 maiúscula, 1 número e 1 caractere especial).")
     avatar: str | None = Field(default="avatar_padrao.png", examples=["avatar_padrao.png"], description="Nome ou URL do avatar escolhido.")
-    saldo_inicial: float = Field(default=1000.0, ge=0, examples=[1000.0], description="Saldo inicial de fichas concedido.")
+
+    @field_validator("nome")
+    @classmethod
+    def validar_nome(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 2:
+            raise ValueError("Nome deve ter no mínimo 2 caracteres.")
+        return v
 
     @field_validator("email")
     @classmethod
