@@ -1,12 +1,9 @@
 from fastapi import APIRouter, Path, Query, status
 from fastapi.responses import JSONResponse
 
+from app.core.exceptions import PokerDomainError
+from app.core.facade import facade
 from app.modules.lobby.schemas import EntradaPartidaResponse, PartidaAbertaResponse
-from app.modules.lobby.services import (
-    EntradaPartidaError,
-    entrar_partida,
-    listar_partidas_abertas,
-)
 
 router = APIRouter(tags=["Lobby e Mesas"])
 
@@ -39,7 +36,7 @@ def consultar_partidas_abertas(
         examples=[False],
     ),
 ):
-    return listar_partidas_abertas(apenas_com_vagas=apenasComVagas)
+    return facade.listar_partidas_abertas(apenas_com_vagas=apenasComVagas)
 
 
 
@@ -76,8 +73,8 @@ def entrar_na_partida(
     idJogador: int = Query(..., description="Identificador único do jogador que deseja entrar.", examples=[99]),
 ):
     try:
-        return entrar_partida(id_partida=idPartida, id_jogador=idJogador)
-    except EntradaPartidaError as erro:
+        return facade.entrar_partida(id_partida=idPartida, id_jogador=idJogador)
+    except PokerDomainError as erro:
         return JSONResponse(
             status_code=erro.status_code,
             content=EntradaPartidaResponse(

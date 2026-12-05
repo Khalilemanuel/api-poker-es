@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Query, status
 
+from app.core.facade import facade
 from app.modules.estatisticas.schemas import ItemRankingResponse
-from app.modules.estatisticas.services import listar_ranking
 
 router = APIRouter(tags=["Estatísticas e Ranking"])
 
@@ -35,4 +35,4 @@ def consultar_ranking(
         examples=[10],
     ),
 ):
-    return listar_ranking(limite=limite)
+    return facade.listar_ranking(limite=limite)
