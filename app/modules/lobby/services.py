@@ -7,6 +7,7 @@ from app.modules.lobby.schemas import (
     PartidaAbertaResponse,
     SaidaPartidaResponse,
 )
+from app.modules.usuarios.services import jogadores
 
 
 class EntradaPartidaError(PokerDomainError):
@@ -17,11 +18,15 @@ class SaidaPartidaError(PokerDomainError):
     pass
 
 
-partidas: dict[int, Partida] = {
-    1: Partida(id=1),
-    2: Partida(id=2, jogadores=[10, 11], max_jogadores=2, id_criador=10),
-    3: Partida(id=3, jogadores=[20, 21], iniciada=True),
-}
+def criar_partidas_exemplo() -> dict[int, Partida]:
+    return {
+        1: Partida(id=1),
+        2: Partida(id=2, jogadores=[10, 11], max_jogadores=2, id_criador=10),
+        3: Partida(id=3, jogadores=[20, 21], id_criador=20),
+    }
+
+
+partidas: dict[int, Partida] = criar_partidas_exemplo()
 
 
 def entrar_partida(id_partida: int, id_jogador: int) -> EntradaPartidaResponse:
@@ -29,6 +34,13 @@ def entrar_partida(id_partida: int, id_jogador: int) -> EntradaPartidaResponse:
 
     if partida is None:
         raise EntradaPartidaError("Partida não encontrada.", status.HTTP_404_NOT_FOUND)
+
+    jogador = jogadores.get(id_jogador)
+    if jogador is None:
+        raise EntradaPartidaError("Jogador não encontrado.", status.HTTP_404_NOT_FOUND)
+
+    if not jogador.ativo:
+        raise EntradaPartidaError("Esta conta está desativada.", status.HTTP_403_FORBIDDEN)
 
     if id_jogador in partida.jogadores:
         raise EntradaPartidaError("O jogador já está nesta partida.", status.HTTP_409_CONFLICT)
@@ -40,6 +52,8 @@ def entrar_partida(id_partida: int, id_jogador: int) -> EntradaPartidaResponse:
         raise EntradaPartidaError("A mesa está cheia.", status.HTTP_409_CONFLICT)
 
     partida.jogadores.append(id_jogador)
+    if partida.id_criador is None:
+        partida.id_criador = partida.jogadores[0]
 
     return EntradaPartidaResponse(
         sucesso=True,
@@ -62,6 +76,8 @@ def sair_partida(id_partida: int, id_jogador: int) -> SaidaPartidaResponse:
         raise SaidaPartidaError("A partida já foi iniciada.", status.HTTP_409_CONFLICT)
 
     partida.jogadores.remove(id_jogador)
+    if partida.id_criador == id_jogador:
+        partida.id_criador = partida.jogadores[0] if partida.jogadores else None
 
     return SaidaPartidaResponse(
         sucesso=True,

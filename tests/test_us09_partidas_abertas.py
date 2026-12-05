@@ -84,14 +84,14 @@ def test_filtro_apenas_com_vagas(client):
 
 def test_participantes_atualizados_apos_entrada(client):
     """Verifica se a contagem de participantes reflete a entrada de um novo jogador."""
-    client.post("/poker/1/entrar?idJogador=99")
+    client.post("/poker/1/entrar?idJogador=10")
 
     resposta = client.get("/poker/partidasAbertas")
     dados = resposta.json()
 
     partida1 = next(p for p in dados if p["id"] == 1)
     assert partida1["participantesAtuais"] == 1
-    assert 99 in partida1["jogadores"]
+    assert 10 in partida1["jogadores"]
 
 
 def test_partida_deixa_de_ser_aberta_ao_ser_iniciada(client):
