@@ -3,7 +3,11 @@ from fastapi.responses import JSONResponse
 
 from app.core.exceptions import PokerDomainError
 from app.core.facade import facade
-from app.modules.lobby.schemas import EntradaPartidaResponse, PartidaAbertaResponse
+from app.modules.lobby.schemas import (
+    EntradaPartidaResponse,
+    PartidaAbertaResponse,
+    SaidaPartidaResponse,
+)
 
 router = APIRouter(tags=["Lobby e Mesas"])
 
@@ -78,6 +82,51 @@ def entrar_na_partida(
         return JSONResponse(
             status_code=erro.status_code,
             content=EntradaPartidaResponse(
+                sucesso=False,
+                mensagem=erro.mensagem,
+                idPartida=idPartida,
+                idJogador=idJogador,
+            ).model_dump(),
+        )
+
+
+@router.post(
+    "/{idPartida}/sair",
+    response_model=SaidaPartidaResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Saída de jogador de uma partida (US11)",
+    description=(
+        "Permite que um jogador saia de uma mesa de pôquer antes do início da partida.\n\n"
+        "**Regras e Validações:**\n"
+        "- A partida deve existir (retorna 404 se inexistente).\n"
+        "- O jogador deve estar presente na mesa (retorna 409 caso contrário).\n"
+        "- A partida não pode ter sido iniciada (retorna 409 se em andamento)."
+    ),
+    responses={
+        200: {
+            "description": "Jogador saiu da partida com sucesso.",
+            "model": SaidaPartidaResponse,
+        },
+        404: {
+            "description": "Partida não encontrada.",
+            "model": SaidaPartidaResponse,
+        },
+        409: {
+            "description": "Conflito: jogador fora da mesa ou partida já iniciada.",
+            "model": SaidaPartidaResponse,
+        },
+    },
+)
+def sair_da_partida(
+    idPartida: int = Path(..., description="Identificador único da partida.", examples=[2]),
+    idJogador: int = Query(..., description="Identificador único do jogador que deseja sair.", examples=[10]),
+):
+    try:
+        return facade.sair_partida(id_partida=idPartida, id_jogador=idJogador)
+    except PokerDomainError as erro:
+        return JSONResponse(
+            status_code=erro.status_code,
+            content=SaidaPartidaResponse(
                 sucesso=False,
                 mensagem=erro.mensagem,
                 idPartida=idPartida,
