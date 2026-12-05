@@ -17,7 +17,7 @@ def reset_partidas():
 
 
 def test_consultar_partidas_abertas_com_sucesso(client):
-    resposta = client.get("/poker/partidasAbertas")
+    resposta = client.get("/poker/partidasAbertas?apenasComVagas=false")
     dados = resposta.json()
 
     assert resposta.status_code == 200
@@ -38,7 +38,7 @@ def test_consultar_partidas_abertas_com_sucesso(client):
 
 
 def test_partidas_iniciadas_nao_sao_listadas(client):
-    resposta = client.get("/poker/partidasAbertas")
+    resposta = client.get("/poker/partidasAbertas?apenasComVagas=false")
     dados = resposta.json()
 
     ids_retornados = [p["id"] for p in dados]
@@ -66,8 +66,8 @@ def test_consultar_partidas_abertas_sem_partidas_cadastradas(client):
     assert dados == []
 
 
-def test_filtro_apenas_com_vagas(client):
-    resposta = client.get("/poker/partidasAbertas?apenasComVagas=true")
+def test_mesa_cheia_nao_aparece_por_padrao(client):
+    resposta = client.get("/poker/partidasAbertas")
     dados = resposta.json()
 
     assert resposta.status_code == 200
@@ -75,6 +75,24 @@ def test_filtro_apenas_com_vagas(client):
     assert dados[0]["id"] == 1
     assert dados[0]["participantesAtuais"] == 0
     assert dados[0]["numeroMaximoPermitidos"] == 6
+
+
+def test_mesa_deixa_de_aparecer_quando_lota(client):
+    services.partidas[1].max_jogadores = 2
+    client.post("/poker/1/entrar?idJogador=10")
+    client.post("/poker/1/entrar?idJogador=20")
+
+    resposta = client.get("/poker/partidasAbertas")
+
+    assert resposta.json() == []
+
+
+def test_mesa_volta_a_aparecer_quando_alguem_sai(client):
+    client.post("/poker/2/sair?idJogador=11")
+
+    resposta = client.get("/poker/partidasAbertas")
+
+    assert [p["id"] for p in resposta.json()] == [1, 2]
 
 
 def test_participantes_atualizados_apos_entrada(client):

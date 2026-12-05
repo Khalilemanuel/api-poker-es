@@ -24,7 +24,7 @@ class PokerFacade:
     def fazer_logout(self, token: str) -> LogoutResponse:
         return fazer_logout(token)
 
-    def listar_partidas_abertas(self, apenas_com_vagas: bool = False) -> list[PartidaAbertaResponse]:
+    def listar_partidas_abertas(self, apenas_com_vagas: bool = True) -> list[PartidaAbertaResponse]:
         return listar_partidas_abertas(apenas_com_vagas=apenas_com_vagas)
 
     def entrar_partida(self, id_partida: int, id_jogador: int) -> EntradaPartidaResponse:

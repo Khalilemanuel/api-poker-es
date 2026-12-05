@@ -87,7 +87,7 @@ def sair_partida(id_partida: int, id_jogador: int) -> SaidaPartidaResponse:
     )
 
 
-def listar_partidas_abertas(apenas_com_vagas: bool = False) -> list[PartidaAbertaResponse]:
+def listar_partidas_abertas(apenas_com_vagas: bool = True) -> list[PartidaAbertaResponse]:
     partidas_ordenadas = sorted(partidas.values(), key=lambda p: p.id)
     lista_abertas = []
     for partida in partidas_ordenadas:
