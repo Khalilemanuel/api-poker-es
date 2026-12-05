@@ -18,13 +18,13 @@ router = APIRouter(tags=["Lobby e Mesas"])
     status_code=status.HTTP_200_OK,
     summary="Consulta de partidas abertas / disponíveis (US09)",
     description=(
-        "Retorna a lista de partidas abertas que ainda não foram iniciadas.\n\n"
+        "Retorna a lista de partidas disponíveis para entrada: as que ainda não foram iniciadas e têm vaga.\n\n"
         "Cada item da lista contém:\n"
         "- `id`: Identificador único da partida\n"
         "- `participantesAtuais`: Quantidade de participantes atualmente na mesa\n"
         "- `numeroMaximoPermitidos`: Número máximo permitido de jogadores na mesa\n"
         "- `jogadores`: Lista com os identificadores dos jogadores na mesa\n\n"
-        "Opcionalmente, o parâmetro `apenasComVagas` permite filtrar apenas partidas que ainda não lotaram."
+        "Com `apenasComVagas=false`, a lista também traz as mesas cheias que ainda não foram iniciadas."
     ),
     responses={
         200: {
@@ -35,9 +35,9 @@ router = APIRouter(tags=["Lobby e Mesas"])
 )
 def consultar_partidas_abertas(
     apenasComVagas: bool = Query(
-        False,
-        description="Se True, filtra apenas as partidas que possuem vagas disponíveis.",
-        examples=[False],
+        True,
+        description="Se false, inclui também as mesas cheias que ainda não foram iniciadas.",
+        examples=[True],
     ),
 ):
     return facade.listar_partidas_abertas(apenas_com_vagas=apenasComVagas)
