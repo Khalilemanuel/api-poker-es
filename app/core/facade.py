@@ -7,12 +7,8 @@ from app.modules.lobby.schemas import (
     SaidaPartidaResponse,
 )
 from app.modules.lobby.services import entrar_partida, listar_partidas_abertas, sair_partida
-from app.modules.motorpartida.schemas import VencedorPartidaResponse
-from app.modules.motorpartida.services import (
-    DistribuicaoPartida,
-    apurar_vencedor_partida,
-    iniciar_partida,
-)
+from app.modules.motorpartida.schemas import InicioPartidaResponse, VencedorPartidaResponse
+from app.modules.motorpartida.services import apurar_vencedor_partida, iniciar_partida
 from app.modules.usuarios.schemas import (
     CadastroJogadorRequest,
     CadastroJogadorResponse,
@@ -40,7 +36,7 @@ class PokerFacade:
     def sair_partida(self, id_partida: int, id_jogador: int) -> SaidaPartidaResponse:
         return sair_partida(id_partida=id_partida, id_jogador=id_jogador)
 
-    def iniciar_partida(self, id_partida: int, id_jogador: int) -> DistribuicaoPartida:
+    def iniciar_partida(self, id_partida: int, id_jogador: int) -> InicioPartidaResponse:
         return iniciar_partida(id_partida=id_partida, id_jogador=id_jogador)
 
     def apurar_vencedor_partida(self, id_partida: int) -> VencedorPartidaResponse:

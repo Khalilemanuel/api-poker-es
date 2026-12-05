@@ -142,8 +142,10 @@ def test_fachada_cadastrar_login_e_logout():
 def test_fachada_iniciar_apurar_vencedor_e_ranking():
     fachada = PokerFacade()
 
-    distribuicao = fachada.iniciar_partida(id_partida=2, id_jogador=10)
-    assert distribuicao.numero_mao == 1
+    inicio = fachada.iniciar_partida(id_partida=2, id_jogador=10)
+    assert inicio.sucesso is True
+    assert inicio.numeroMao == 1
+    assert len(inicio.suasCartas) == 2
     assert lobby_services.partidas[2].iniciada is True
 
     vencedor = fachada.apurar_vencedor_partida(id_partida=2)
