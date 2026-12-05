@@ -119,13 +119,7 @@ def test_partida_deixa_de_ser_aberta_ao_ser_iniciada(client):
     assert 1 not in ids_retornados
 
 
-def test_compatibilidade_aliases_de_campos(client):
+def test_cada_partida_traz_um_campo_por_informacao(client):
     resposta = client.get("/poker/partidasAbertas")
-    dados = resposta.json()
-    p = dados[0]
 
-    assert p["idPartida"] == p["id"]
-    assert p["participantes_atuais"] == p["participantesAtuais"]
-    assert p["numero_maximo_permitidos"] == p["numeroMaximoPermitidos"]
-    assert p["numeroMaximoPermitido"] == p["numeroMaximoPermitidos"]
-    assert p["max_jogadores"] == p["numeroMaximoPermitidos"]
+    assert resposta.json() == [{"id": 1, "participantesAtuais": 0, "numeroMaximoPermitidos": 6, "jogadores": []}]
