@@ -31,6 +31,7 @@ class Jogador(BaseModel):
     avatar: str
     saldo: float = Field(default=1000.0, ge=0, description="Saldo inicial de fichas para apostas.")
     ativo: bool = True
+    senha_hash: str | None = Field(default=None, exclude=True, repr=False, description="Hash da senha, nunca devolvido nas respostas.")
 
 
 class CadastroJogadorRequest(BaseModel):
