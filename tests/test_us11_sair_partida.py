@@ -132,11 +132,13 @@ def test_fachada_cadastrar_login_e_logout():
     cadastro = fachada.cadastrar_jogador(dados)
     assert cadastro.sucesso is True
 
-    jogador, token = fachada.fazer_login("vitor@poker.com", "Senha@123")
-    assert jogador.id == cadastro.idJogador
+    login = fachada.fazer_login("vitor@poker.com", "Senha@123")
+    assert login.sucesso is True
+    assert login.idJogador == cadastro.idJogador
 
-    id_encerrado = fachada.fazer_logout(token)
-    assert id_encerrado == jogador.id
+    logout = fachada.fazer_logout(login.token)
+    assert logout.sucesso is True
+    assert not GerenciadorSessao.obter_instancia().sessao_ativa(login.token)
 
 
 def test_fachada_iniciar_apurar_vencedor_e_ranking():
