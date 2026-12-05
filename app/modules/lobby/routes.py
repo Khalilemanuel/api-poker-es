@@ -79,7 +79,7 @@ def consultar_partidas_abertas(
 )
 def entrar_na_partida(
     idPartida: int = Path(..., description="Identificador único da partida desejada.", examples=[1]),
-    idJogador: int = Query(..., description="Identificador único do jogador que deseja entrar.", examples=[99]),
+    idJogador: int = Query(..., description="Identificador único do jogador que deseja entrar.", examples=[20]),
 ):
     try:
         return facade.entrar_partida(id_partida=idPartida, id_jogador=idJogador)

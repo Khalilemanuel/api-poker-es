@@ -125,9 +125,27 @@ def test_partidas_exemplo_nao_iniciam_travadas_sem_cartas(client):
 
     assert all(not partida.iniciada for partida in services.partidas.values())
 
-    inicio = client.post("/poker/3/iniciar?idJogador=20")
+    inicio = client.post("/poker/2/iniciar?idJogador=10")
     assert inicio.status_code == 200
 
-    vencedor = client.post("/poker/3/vencedor")
+    vencedor = client.post("/poker/2/vencedor")
     assert vencedor.status_code == 200
-    assert services.partidas[3].iniciada is False
+    assert services.partidas[2].iniciada is False
+
+
+def test_partidas_exemplo_so_tem_jogadores_cadastrados():
+    exemplo = services.criar_partidas_exemplo()
+
+    for partida in exemplo.values():
+        assert all(id_jogador in usuarios_services.jogadores for id_jogador in partida.jogadores)
+        assert partida.id_criador is None or partida.id_criador in partida.jogadores
+
+
+def test_exemplo_do_swagger_para_entrar_funciona(client):
+    services.partidas.clear()
+    services.partidas.update(services.criar_partidas_exemplo())
+
+    resposta = client.post("/poker/1/entrar?idJogador=20")
+
+    assert resposta.status_code == 200
+    assert resposta.json()["sucesso"] is True
